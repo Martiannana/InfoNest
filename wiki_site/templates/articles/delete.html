@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-card animate-in delete-confirm-card">
+  <h2 class="section-title">
+    <i class="fas fa-trash-alt"></i> Delete Article
+  </h2>
+
+  <p class="confirm-text">
+    Are you sure you want to delete  
+    <strong>“{{ object.title }}”</strong>?
+  </p>
+
+  {% if not object.can_delete %}
+    <div class="alert alert-danger glass-alert animate-in">
+      <i class="fas fa-ban"></i>
+      You don’t have permission to delete this article.
+    </div>
+  {% else %}
+    <form method="post" class="delete-form">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-lg">
+        <i class="fas fa-check-circle"></i> Confirm Delete
+      </button>
+      <a href="{% url 'article_detail' object.slug %}" class="btn btn-secondary btn-lg ms-3">
+        <i class="fas fa-times-circle"></i> Cancel
+      </a>
+    </form>
+  {% endif %}
+</div>
+
+<style>
+  .delete-confirm-card {
+    max-width: 600px;
+    margin: 3rem auto;
+    padding: 2.5rem;
+    text-align: center;
+  }
+  .section-title {
+    background: var(--secondary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 2rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .confirm-text {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+  }
+  .glass-alert {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(255, 50, 50, 0.1);
+    border: 1px solid rgba(255, 50, 50, 0.3);
+    color: #ff4d4d;
+    border-radius: 15px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+  }
+  .glass-alert i {
+    font-size: 1.5rem;
+  }
+  .delete-form .btn {
+    padding: 0.75rem 2rem;
+  }
+  .delete-form .btn-lg {
+    font-size: 1rem;
+  }
+  @media (max-width: 768px) {
+    .delete-confirm-card {
+      margin: 2rem 1rem;
+      padding: 1.5rem;
+    }
+    .section-title {
+      font-size: 1.5rem;
+    }
+    .confirm-text {
+      font-size: 1rem;
+    }
+    .delete-form .btn {
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+    .delete-form .btn + .btn {
+      margin-left: 0 !important;
+    }
+  }
+</style>

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-card animate-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="m-0 text-start">
+            <i class="fas fa-newspaper"></i> Articles Hub
+        </h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'article_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create New Article
+            </a>
+        {% endif %}
+    </div>
+    
+    {% if not user.is_authenticated %}
+        <div class="alert alert-info text-center" style="background: linear-gradient(135deg, rgba(79,172,254,0.2) 0%, rgba(0,242,254,0.2) 100%); color: #4facfe; border:1px solid rgba(79,172,254,0.3);">
+            <i class="fas fa-info-circle"></i> 
+            <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color:#4facfe;">Login</a> to create and manage your own articles!
+        </div>
+    {% endif %}
+</div>
+
+{% if articles %}
+    <div class="articles-grid mt-4">
+        {% for article in articles %}
+            <div class="glass-card article-card animate-in" style="animation-delay: calc({{ forloop.counter0 }} * 0.1s);">
+                <div class="article-header mb-3">
+                    <h3 class="article-title">
+                        <a href="{% url 'article_detail' article.slug %}" class="text-decoration-none text-reset">{{ article.title }}</a>
+                    </h3>
+                    <div class="article-meta d-flex gap-3 text-secondary fs-6">
+                        <span><i class="fas fa-user"></i> {{ article.author.username }}</span>
+                        <span><i class="fas fa-calendar"></i> {{ article.created_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+                
+                {% if article.content %}
+                    <div class="article-preview p-3 mb-3 bg-light bg-opacity-10 rounded" style="border-left:3px solid; border-image-source:var(--primary-gradient); border-image-slice:1;">
+                        {{ article.content|truncatechars:150|safe }}
+                    </div>
+                {% endif %}
+                
+                <div class="article-actions d-flex gap-2 pt-3 border-top">
+                    <a href="{% url 'article_detail' article.slug %}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-eye"></i> Read More
+                    </a>
+                    {% if user.is_authenticated and article.author == user %}
+                        <a href="{% url 'article_update' article.slug %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="glass-card animate-in text-center mt-4">
+        <div class="p-5">
+            <i class="fas fa-file-alt display-4 text-secondary mb-4"></i>
+            <h2>No Articles Yet</h2>
+            <p class="text-secondary mb-4">
+                Be the first to share your knowledge with the community!
+            </p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'article_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Your First Article
+                </a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Join InfoNest
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+
+<style>
+    .articles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 2rem;
+    }
+
+    .article-card {
+        transition: all 0.3s ease;
+    }
+
+    .article-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(102,126,234,0.3);
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .articles-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .article-actions {
+            flex-direction: column;
+        }
+        
+        .btn-sm {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
