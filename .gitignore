@@ -1,23 +1,26 @@
-@"
-# Django
+# Python
+__pycache__/
+*.py[cod]
 *.log
 *.pot
-*.pyc
-__pycache__/
-local_settings.py
+
+# Django local data
 db.sqlite3
 media/
+local_settings.py
 
-# Virtual environment
+# Virtual environments
+.venv/
+venv/
 env/
 
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 
-# OS
-Thumbs.db
+# Editors and operating systems
+.vscode/
+.idea/
 .DS_Store
-"@ | Out-File -FilePath .gitignore -Encoding utf8
+Thumbs.db
