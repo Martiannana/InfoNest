@@ -7,7 +7,7 @@
     <h1>Delete this article?</h1>
     <p class="confirm-text">You are about to delete <strong>“{{ object.title }}”</strong>. This action cannot be undone.</p>
 
-    {% if not object.can_delete %}
+    {% if not can_delete %}
         <div class="alert alert-danger">You do not have permission to delete this article.</div>
         <a href="{% url 'article_detail' object.slug %}" class="btn btn-secondary">Return to the article</a>
     {% else %}

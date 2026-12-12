@@ -39,6 +39,7 @@ class ArticleDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['content'] = mark_safe(markdown.markdown(self.object.content))
+        context['can_delete'] = self.object.can_delete(self.request.user)
         return context
 
 class ArticleCreateView(LoginRequiredMixin, CreateView):
@@ -65,14 +66,20 @@ class ArticleDeleteView(LoginRequiredMixin, DeleteView):
     def get_success_url(self):
         return reverse_lazy('article_list')
     
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['can_delete'] = self.object.can_delete(self.request.user)
+        return context
+
     def dispatch(self, request, *args, **kwargs):
-        # Get the article object
+        # Let LoginRequiredMixin redirect anonymous visitors before checking ownership.
+        if not request.user.is_authenticated:
+            return super().dispatch(request, *args, **kwargs)
+
         self.object = self.get_object()
-        
-        # Check if user has permission to delete
         if not self.object.can_delete(request.user):
             return HttpResponseForbidden("You don't have permission to delete this article")
-        
+
         return super().dispatch(request, *args, **kwargs)
     
 class ArticleSearchView(ListView):

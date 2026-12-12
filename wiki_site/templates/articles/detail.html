@@ -36,7 +36,7 @@
             {% if user.is_authenticated %}
                 <a href="{% url 'article_update' object.slug %}" class="btn btn-primary">Edit article</a>
             {% endif %}
-            {% if object.can_delete %}
+            {% if can_delete %}
                 <a href="{% url 'article_delete' object.slug %}" class="btn btn-danger">Delete article</a>
             {% endif %}
         </div>
