@@ -1,264 +1,76 @@
 {% extends 'base.html' %}
 
+{% block title %}{% if object %}Edit article{% else %}Write an article{% endif %} | InfoNest{% endblock %}
+
 {% block content %}
-<div class="glass-card animate-in">
-    <div class="form-header">
-        <h1>
-            {% if object %}
-                <i class="fas fa-edit"></i> Edit Article
-            {% else %}
-                <i class="fas fa-plus-circle"></i> Create New Article
-            {% endif %}
-        </h1>
-        <p class="text-secondary">
-            {% if object %}
-                Update your article and share your latest thoughts
-            {% else %}
-                Share your knowledge with the InfoNest community
-            {% endif %}
-        </p>
-    </div>
+<div class="editor-layout">
+    <section class="editor-main">
+        <header class="page-heading">
+            <h1>{% if object %}Shape your article.{% else %}Put your idea into words.{% endif %}</h1>
+            <p>{% if object %}Make your changes, then save the updated article.{% else %}Give your writing a clear title and enough detail for someone else to follow your thinking.{% endif %}</p>
+        </header>
 
-    <form method="post" id="articleForm" class="modern-form">
-        {% csrf_token %}
+        <form method="post" id="articleForm" class="editor-form modern-form">
+            {% csrf_token %}
 
-        <div class="form-group">
-            <label for="{{ form.title.id_for_label }}">
-                <i class="fas fa-heading"></i> Article Title
-            </label>
-            {{ form.title }}
-            {% if form.title.errors %}
-                <div class="form-error">
-                    {{ form.title.errors }}
-                </div>
-            {% endif %}
-            <div class="form-help">
-                Choose a compelling title that captures your article's essence
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Article title</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div class="form-error">{{ form.title.errors }}</div>
+                {% endif %}
+                <p class="form-help">Choose a title that tells readers what they will find.</p>
             </div>
-        </div>
 
-        <div class="form-group position-relative">
-            <label for="{{ form.content.id_for_label }}">
-                <i class="fas fa-file-alt"></i> Article Content
-            </label>
-            {{ form.content }}
-            {% if form.content.errors %}
-                <div class="form-error">
-                    {{ form.content.errors }}
-                </div>
+            <div class="form-group">
+                <label for="{{ form.content.id_for_label }}">Article content</label>
+                {{ form.content }}
+                {% if form.content.errors %}
+                    <div class="form-error">{{ form.content.errors }}</div>
+                {% endif %}
+                <p class="form-help">Write your article here. You can use HTML tags such as headings, paragraphs, lists, and links for formatting.</p>
+                <div class="field-footnote"><span id="charCounter" aria-live="polite">0 / 10000</span></div>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
             {% endif %}
-            <div class="form-help">
-                Write your article content. You can use HTML tags for formatting.
-            </div>
-            <div class="char-counter" id="charCounter">0 / 10000</div>
-        </div>
 
-        {% if form.non_field_errors %}
-            <div class="alert alert-danger">
-                {{ form.non_field_errors }}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    {% if object %}Save changes{% else %}Publish article{% endif %}
+                </button>
+                <a href="{% if object %}{% url 'article_detail' object.slug %}{% else %}{% url 'article_list' %}{% endif %}" class="btn btn-secondary btn-lg">Cancel</a>
             </div>
-        {% endif %}
+        </form>
+    </section>
 
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-lg">
-                <i class="fas fa-save"></i>
-                {% if object %}Update Article{% else %}Publish Article{% endif %}
-            </button>
-            <a href="{% if object %}{% url 'article_detail' object.slug %}{% else %}{% url 'article_list' %}{% endif %}" class="btn btn-secondary btn-lg">
-                <i class="fas fa-times"></i> Cancel
-            </a>
-        </div>
-    </form>
+    <aside class="editor-notes">
+        <h2>Before you publish</h2>
+        <ul>
+            <li>Give the article one clear subject.</li>
+            <li>Break longer explanations into short sections.</li>
+            <li>Use examples when they make an idea easier to understand.</li>
+            <li>Check links and formatting before you publish.</li>
+        </ul>
+    </aside>
 </div>
+{% endblock %}
 
-<!-- Writing Tips Card -->
-<div class="glass-card animate-in">
-    <div class="writing-tips">
-        <h3><i class="fas fa-lightbulb"></i> Writing Tips</h3>
-        <div class="tips-grid">
-            <div class="tip-item">
-                <i class="fas fa-star"></i>
-                <div>
-                    <strong>Engaging Title</strong>
-                    <p>Create a title that grabs attention and clearly indicates what your article is about.</p>
-                </div>
-            </div>
-            <div class="tip-item">
-                <i class="fas fa-list"></i>
-                <div>
-                    <strong>Structure</strong>
-                    <p>Use headings, bullet points, and short paragraphs to make your content easy to read.</p>
-                </div>
-            </div>
-            <div class="tip-item">
-                <i class="fas fa-code"></i>
-                <div>
-                    <strong>Formatting</strong>
-                    <p>Use HTML tags like &lt;h2&gt;, &lt;p&gt;, &lt;strong&gt;, and &lt;em&gt; to format your content.</p>
-                </div>
-            </div>
-            <div class="tip-item">
-                <i class="fas fa-eye"></i>
-                <div>
-                    <strong>Preview</strong>
-                    <p>Always preview your article before publishing to ensure it looks great.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<style>
-.form-header {
-    text-align: center;
-    margin-bottom: 3rem;
-    position: relative;
-}
-.form-header::after {
-    content: '';
-    position: absolute;
-    bottom: -1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100px;
-    height: 3px;
-    background: var(--primary-gradient);
-    border-radius: 2px;
-}
-.modern-form {
-    max-width: 800px;
-    margin: 0 auto;
-}
-.form-group {
-    margin-bottom: 2rem;
-}
-.form-group.position-relative {
-    position: relative;
-}
-.form-group label {
-    display: block;
-    margin-bottom: 0.75rem;
-    color: var(--text-primary);
-    font-weight: 600;
-    font-size: 1.1rem;
-}
-.form-group label i {
-    margin-right: 0.5rem;
-    color: var(--text-secondary);
-}
-.form-control {
-    width: 100%;
-    padding: 1.25rem;
-    background: var(--glass-bg);
-    border: 2px solid var(--border-color);
-    border-radius: 15px;
-    color: var(--text-primary);
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    backdrop-filter: blur(10px);
-    font-family: inherit;
-}
-.form-control:focus {
-    outline: none;
-    border-color: rgba(102,126,234,0.8);
-    box-shadow: 0 0 30px rgba(102,126,234,0.3);
-    transform: translateY(-2px);
-}
-textarea.form-control {
-    min-height: 400px;
-    resize: vertical;
-    font-family: 'Fira Code', monospace;
-    line-height: 1.6;
-}
-.form-help {
-    margin-top: 0.5rem;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    font-style: italic;
-}
-.form-error {
-    margin-top: 0.5rem;
-    color: #ff6b7a;
-    font-size: 0.9rem;
-    background: rgba(245,87,108,0.1);
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    border-left: 3px solid #ff6b7a;
-}
-.form-actions {
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-    margin-top: 3rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border-color);
-}
-.btn-lg {
-    padding: 1rem 2.5rem;
-    font-size: 1.1rem;
-    font-weight: 700;
-}
-.writing-tips {
-    margin-top: 2rem;
-}
-.writing-tips h3 {
-    text-align: center;
-    margin-bottom: 2rem;
-}
-.tips-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
-    gap: 1.5rem;
-}
-.tip-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1.5rem;
-    background: var(--glass-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 15px;
-    transition: all 0.3s ease;
-}
-.tip-item:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-glow);
-}
-.tip-item i {
-    font-size: 1.5rem;
-    color: var(--text-secondary);
-    margin-top: 0.25rem;
-    min-width: 24px;
-}
-.tip-item strong {
-    color: var(--text-primary);
-    font-size: 1.1rem;
-    margin-bottom: 0.5rem;
-}
-.tip-item p {
-    color: var(--text-secondary);
-    font-size: 0.95rem;
-    line-height: 1.5;
-    margin: 0;
-}
-.char-counter {
-    position: absolute;
-    bottom: 0.75rem;
-    right: 1rem;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-}
-</style>
-
+{% block page_scripts %}
 <script>
-// Character count script
-const textarea = document.getElementById('id_content');
-const counter = document.getElementById('charCounter');
-if(textarea){
-  textarea.addEventListener('input', () => {
-    const len = textarea.value.length;
-    counter.textContent = `${len} / 10000`;
-  });
-}
+    (function () {
+        const textarea = document.getElementById('id_content');
+        const counter = document.getElementById('charCounter');
+        if (!textarea || !counter) return;
+
+        const limit = 10000;
+        function updateCounter() {
+            counter.textContent = textarea.value.length.toLocaleString() + ' / ' + limit.toLocaleString();
+        }
+
+        textarea.addEventListener('input', updateCounter);
+        updateCounter();
+    })();
 </script>
 {% endblock %}

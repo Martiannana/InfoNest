@@ -1,114 +1,74 @@
 {% extends 'base.html' %}
 
+{% block title %}InfoNest | A place for ideas{% endblock %}
+
 {% block content %}
-<div class="glass-card animate-in">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="m-0 text-start">
-            <i class="fas fa-newspaper"></i> Articles Hub
-        </h1>
+<section class="library-intro">
+    <div>
+        <h1>Good ideas deserve a place to <span class="marked-word">live.</span></h1>
+        <p class="intro-copy">Read what others are learning. Publish what you know. Keep useful thinking easy to find.</p>
         {% if user.is_authenticated %}
-            <a href="{% url 'article_create' %}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Create New Article
-            </a>
+            <a href="{% url 'article_create' %}" class="btn btn-primary">Write an article</a>
+        {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary">Join the library</a>
         {% endif %}
     </div>
-    
-    {% if not user.is_authenticated %}
-        <div class="alert alert-info text-center" style="background: linear-gradient(135deg, rgba(79,172,254,0.2) 0%, rgba(0,242,254,0.2) 100%); color: #4facfe; border:1px solid rgba(79,172,254,0.3);">
-            <i class="fas fa-info-circle"></i> 
-            <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color:#4facfe;">Login</a> to create and manage your own articles!
-        </div>
-    {% endif %}
-</div>
+    <aside class="intro-note">
+        <p>InfoNest brings articles and practical knowledge together in one shared place. Take your time, follow an idea, or add something worth keeping.</p>
+    </aside>
+</section>
 
-{% if articles %}
-    <div class="articles-grid mt-4">
-        {% for article in articles %}
-            <div class="glass-card article-card animate-in" style="animation-delay: calc({{ forloop.counter0 }} * 0.1s);">
-                <div class="article-header mb-3">
-                    <h3 class="article-title">
-                        <a href="{% url 'article_detail' article.slug %}" class="text-decoration-none text-reset">{{ article.title }}</a>
-                    </h3>
-                    <div class="article-meta d-flex gap-3 text-secondary fs-6">
-                        <span><i class="fas fa-user"></i> {{ article.author.username }}</span>
-                        <span><i class="fas fa-calendar"></i> {{ article.created_at|date:"M d, Y" }}</span>
-                    </div>
-                </div>
-                
-                {% if article.content %}
-                    <div class="article-preview p-3 mb-3 bg-light bg-opacity-10 rounded" style="border-left:3px solid; border-image-source:var(--primary-gradient); border-image-slice:1;">
-                        {{ article.content|truncatechars:150|safe }}
-                    </div>
-                {% endif %}
-                
-                <div class="article-actions d-flex gap-2 pt-3 border-top">
-                    <a href="{% url 'article_detail' article.slug %}" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-eye"></i> Read More
-                    </a>
-                    {% if user.is_authenticated and article.author == user %}
-                        <a href="{% url 'article_update' article.slug %}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-edit"></i> Edit
-                        </a>
-                    {% endif %}
-                </div>
-            </div>
-        {% endfor %}
+<section aria-labelledby="latest-writing">
+    <div class="collection-heading">
+        <h2 id="latest-writing">Latest writing</h2>
+        <p>New articles from the InfoNest community</p>
     </div>
-{% else %}
-    <div class="glass-card animate-in text-center mt-4">
-        <div class="p-5">
-            <i class="fas fa-file-alt display-4 text-secondary mb-4"></i>
-            <h2>No Articles Yet</h2>
-            <p class="text-secondary mb-4">
-                Be the first to share your knowledge with the community!
-            </p>
+
+    {% if articles %}
+        <div class="article-collection">
+            {% for article in articles %}
+                {% if forloop.first %}
+                    <article class="story-feature">
+                        <div class="story-copy">
+                            <p class="story-meta">By {{ article.author.username }} on {{ article.created_at|date:"M d, Y" }}</p>
+                            <h3 class="story-title">
+                                <a href="{% url 'article_detail' article.slug %}">{{ article.title }}</a>
+                            </h3>
+                            {% if article.content %}
+                                <p class="story-excerpt">{{ article.content|striptags|truncatechars:260 }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="story-side">
+                            <p class="story-meta">Start with the newest article</p>
+                            <a class="text-link" href="{% url 'article_detail' article.slug %}">Read article <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+                {% else %}
+                    <article class="story-row">
+                        <div>
+                            <p class="story-meta">By {{ article.author.username }} on {{ article.created_at|date:"M d, Y" }}</p>
+                            <h3 class="story-title">
+                                <a href="{% url 'article_detail' article.slug %}">{{ article.title }}</a>
+                            </h3>
+                            {% if article.content %}
+                                <p class="story-excerpt">{{ article.content|striptags|truncatechars:190 }}</p>
+                            {% endif %}
+                        </div>
+                        <a class="text-link" href="{% url 'article_detail' article.slug %}">Read article <span aria-hidden="true">→</span></a>
+                    </article>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>The library is ready for its first article.</h2>
+            <p>There is nothing published yet. Start with something you have learned, made, or want to share.</p>
             {% if user.is_authenticated %}
-                <a href="{% url 'article_create' %}" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Create Your First Article
-                </a>
+                <a href="{% url 'article_create' %}" class="btn btn-primary">Write the first article</a>
             {% else %}
-                <a href="{% url 'register' %}" class="btn btn-primary">
-                    <i class="fas fa-user-plus"></i> Join InfoNest
-                </a>
+                <a href="{% url 'register' %}" class="btn btn-primary">Create an account</a>
             {% endif %}
         </div>
-    </div>
-{% endif %}
-
-<style>
-    .articles-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-        gap: 2rem;
-    }
-
-    .article-card {
-        transition: all 0.3s ease;
-    }
-
-    .article-card:hover {
-        transform: translateY(-8px) scale(1.02);
-        box-shadow: 0 20px 40px rgba(102,126,234,0.3);
-    }
-
-    .btn-sm {
-        padding: 0.5rem 1rem;
-        font-size: 0.9rem;
-    }
-
-    @media (max-width: 768px) {
-        .articles-grid {
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-        
-        .article-actions {
-            flex-direction: column;
-        }
-        
-        .btn-sm {
-            text-align: center;
-        }
-    }
-</style>
+    {% endif %}
+</section>
 {% endblock %}
